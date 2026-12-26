@@ -1,8 +1,9 @@
 # Website directory guide
 
 - `src/` — React/TypeScript pages, preserved tool/methodology content (`content.json`), V3 facts and captions (`v3Showcase.ts`), light/dark appearance (`theme.ts`), and site styles.
-- `src/components/` — Screenshot viewer; vocabulary cards, search, transcripts, and audio controls; narrated tutorial course and lesson player.
+- `src/components/` — Page leadspace, icons, code panels, and screenshot viewer; vocabulary cards, search, transcripts, and audio controls; narrated tutorial course and lesson player.
 - `public/` — Official SSTPA logo assets, favicons, retained documentation, white-paper downloads, and website media. Preserve the existing `Audio/` assets.
+- `public/fonts/` — Self-hosted IBM Plex Sans and IBM Plex Mono Latin subsets.
 - `public/docs/` — Existing static user guide and screenshots; original URLs remain available.
 - `public/files/` — Downloadable methodology and earlier tools papers.
 - `public/Audio/` — Preserved original Systems voice recording.

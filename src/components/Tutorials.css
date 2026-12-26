@@ -1,82 +1,82 @@
-.tutorial-course { padding-bottom: 112px; scroll-margin-top: 72px; }
-.tutorial-course-intro { max-width: 720px; margin-bottom: 40px; }
-.tutorial-course-intro h2 { font-size: 32px; line-height: 1.15; }
-.tutorial-course-intro p { margin-top: 12px; }
-.tutorial-course-intro .tutorial-course-note { font-size: 14px; line-height: 1.5; }
+#loss-tool-course { scroll-margin-top: 48px; }
+.tutorial-course-note { font-size: 14px; }
 
 .tutorial-learning-layout {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
   align-items: start;
 }
-.tutorial-syllabus ol { list-style: none; margin: 0; padding: 0; }
+.tutorial-syllabus { grid-column: 1 / 5; margin-right: 32px; }
+.tutorial-syllabus ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.tutorial-syllabus li { border-bottom: 1px solid var(--line); }
 .tutorial-syllabus button {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 12px;
+  padding: 14px 16px 14px 13px;
   border: 0;
-  border-radius: 10px;
+  border-left: 3px solid transparent;
   background: transparent;
-  color: var(--ink);
+  color: var(--ink-2);
   text-align: left;
 }
-.tutorial-syllabus button:hover { background: var(--surface); }
-.tutorial-syllabus button[aria-current] { background: var(--surface); }
-.tutorial-lesson-number {
-  width: 1ch;
-  color: var(--ink-2);
-  font-size: 15px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
+.tutorial-syllabus button:hover { background: var(--hover); color: var(--ink); }
+.tutorial-syllabus button:focus-visible { outline-offset: -2px; }
+.tutorial-syllabus button[aria-current] {
+  border-left-color: var(--blue);
+  background: var(--layer);
+  color: var(--ink);
 }
-.tutorial-lesson-label { display: grid; gap: 2px; min-width: 0; }
-.tutorial-lesson-label strong { font-size: 15px; line-height: 1.4; font-weight: 500; }
-.tutorial-lesson-label > span { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tutorial-syllabus .index { padding-top: 2px; }
+.tutorial-lesson-label { display: grid; gap: 4px; min-width: 0; }
+.tutorial-lesson-label strong { font-size: 14px; line-height: 1.4; font-weight: 400; }
+.tutorial-lesson-label > span { font: 12px/1.4 var(--mono); color: var(--ink-2); }
 .tutorial-syllabus button[aria-current] strong { font-weight: 600; }
 
-.tutorial-lesson { min-width: 0; scroll-margin-top: 72px; }
-.tutorial-video-frame {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+.tutorial-lesson { grid-column: 5 / -1; min-width: 0; scroll-margin-top: 64px; }
+.tutorial-lesson video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
   background: #000;
 }
-.tutorial-video-frame video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; }
-.tutorial-lesson-heading { margin: 24px 0; max-width: 720px; }
-.tutorial-lesson-heading h3 { font-size: 24px; line-height: 1.2; }
+.tutorial-lesson-heading { max-width: 720px; margin: 32px 0 16px; }
+.tutorial-lesson-heading h3 { font-size: 28px; font-weight: 300; line-height: 1.25; }
 .tutorial-lesson-heading h3:focus { outline: none; }
 .tutorial-lesson-heading p { margin-top: 8px; }
 
-.tutorial-lesson-navigation { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; }
+.tutorial-lesson-navigation { display: flex; justify-content: space-between; gap: 1px; margin-top: 24px; }
 .tutorial-lesson-navigation button,
 .tutorial-lesson-navigation a,
 .tutorial-media-error button {
-  min-height: 44px;
-  padding: 10px 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--button-outline);
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
   text-decoration: none;
 }
+.tutorial-lesson-navigation button:first-child .icon { transform: rotate(180deg); }
 .tutorial-lesson-navigation button:hover:not(:disabled),
-.tutorial-lesson-navigation a:hover { background: var(--fill-strong); }
-.tutorial-lesson-navigation button:disabled { opacity: 0.4; cursor: default; }
-.tutorial-media-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.tutorial-lesson-navigation a:hover,
+.tutorial-media-error button:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tutorial-lesson-navigation button:disabled { border-color: var(--line); color: var(--ink-2); opacity: 0.6; cursor: default; }
+.tutorial-lesson-navigation button:focus-visible,
+.tutorial-lesson-navigation a:focus-visible,
+.tutorial-media-error button:focus-visible { outline-offset: -2px; }
+.tutorial-media-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
+.tutorial-load-state .button { margin: 24px 24px 0 0; }
 
-.tutorial-load-state { padding-bottom: 112px; }
-.tutorial-load-state .button { margin: 20px 24px 0 0; }
-
-@media (max-width: 960px) {
-  .tutorial-learning-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .tutorial-lesson { order: -1; }
+@media (max-width: 1055px) {
+  .tutorial-learning-layout { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 40px; }
+  .tutorial-syllabus { margin-right: 0; }
 }
-@media (max-width: 640px) {
-  .tutorial-course { padding-bottom: 72px; }
-  .tutorial-course-intro h2 { font-size: 26px; }
-  .tutorial-lesson-navigation button, .tutorial-lesson-navigation a { padding: 10px 16px; }
+@media (max-width: 671px) {
+  .tutorial-lesson-navigation button, .tutorial-lesson-navigation a { flex: 1; gap: 12px; }
 }

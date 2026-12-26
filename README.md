@@ -17,7 +17,7 @@ npm run verify:tutorials -- --decode
 
 ## Pages and sources
 
-- `/` — V3 introduction: light/dark workspace screenshot, nine-tool gallery, model text excerpts, and platform facts.
+- `/` — V3 introduction: light/dark workspace screenshot, architecture matrix, nine-tool workbench, model text listings, deployment specification, and white paper download.
 - `/installation` — V3 installation steps and commands, services, data partitions, and administration.
 - `/tools/workspace` — navigating an established project and System of Interest.
 - `/tools` and `/tools/{slug}` — searchable directory and dedicated pages for the 17 add-ons.
@@ -31,11 +31,17 @@ npm run verify:tutorials -- --decode
 
 ## V3 design
 
-- `src/v3Showcase.ts` holds the V3 copy: tool summaries, notation, export formats, screenshot captions, install steps, services, and model excerpts. Each entry was checked against the SSTPA Tools V3 repository. Update it when the application changes.
-- `public/media/v3/` holds eleven 2880×1800 screenshots of the V3 application. `src/components/Screenshot.tsx` displays them and opens the full-size viewer.
+The site uses IBM Design Language conventions and Carbon v11 color values: a 48px Gray 100 shell header, dark leadspaces on a 16-column grid, hairline tables, and square corners throughout.
+
+- `src/v3Showcase.ts` holds the V3 copy: tool summaries and descriptions, notation, export formats, screenshot captions, architecture counts, install steps, services, and model excerpts. Each entry was checked against the SSTPA Tools V3 repository. Update it when the application changes.
+- `src/styles.css` declares the IBM Plex faces and the color tokens. The `.on-dark` class applies the dark tokens to the header, leadspaces, model text band, and footer in both appearances. The vocabulary section restyles `/vocabulary`, because `Vocabulary.tsx` and `Vocabulary.css` are preserved files. The page header inside `Vocabulary.tsx` is hidden there and replaced by a `Leadspace` in `App.tsx`.
+- `public/fonts/` holds the self-hosted IBM Plex Sans and IBM Plex Mono Latin subsets (300, 400, 500, 600). The subsets have no arrow glyphs, so `src/components/Icon.tsx` draws them. The site requests no external fonts. The protected `src/main.tsx` still imports DM Sans and Cormorant Garamond; no style uses them, so browsers do not download them.
+- `src/components/Leadspace.tsx` is the page header. `CodePanel.tsx` provides line numbers, syntax color, and the copy button.
+- `public/media/v3/` holds eleven 2880×1800 screenshots of the V3 application. `src/components/Screenshot.tsx` frames them and opens the full-screen viewer.
 - `src/theme.ts` handles appearance. The site follows the system setting. The header button overrides it, and choosing the system's own appearance clears the override.
-- `src/styles.css` holds the design tokens. Its vocabulary section restyles `/vocabulary`, because `Vocabulary.tsx` and `Vocabulary.css` are preserved files.
 - The walkthroughs and tutorials were recorded in an earlier release. Their pages say so.
+
+Copy follows the conventions of a technical specification: declarative sentences, noun-phrase headings, and figures that can be traced to the V3 repository.
 
 ## Narrated tutorials and Version 17
 

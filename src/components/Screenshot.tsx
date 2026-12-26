@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Shot } from "../v3Showcase";
+import Icon from "./Icon";
 
 function Lightbox({
   shot,
@@ -37,12 +38,7 @@ function Lightbox({
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className="lightbox"
-      aria-label="Enlarged screenshot"
-      onClose={onClose}
-    >
+    <dialog ref={dialog} className="lightbox" aria-label="Enlarged screenshot" onClose={onClose}>
       <div className="lightbox-bar">
         <button
           type="button"
@@ -52,10 +48,11 @@ function Lightbox({
             setZoomed(!zoomed);
           }}
         >
-          {zoomed ? "Fit to window" : "Zoom in"}
+          {zoomed ? "Fit to window" : "Actual size"}
         </button>
         <button type="button" onClick={() => dialog.current?.close()}>
           Close
+          <Icon name="close" />
         </button>
       </div>
       <div
@@ -73,39 +70,44 @@ function Lightbox({
   );
 }
 
+/** Screenshot in a technical frame. The bar button and the image both open the viewer. */
 export default function Screenshot({
   shot,
+  title,
   caption,
+  controls,
   eager = false,
 }: {
   shot: Shot;
+  title: string;
   caption?: string;
+  controls?: ReactNode;
   eager?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <>
-      <button
-        type="button"
-        className="screenshot"
-        aria-label={`Enlarge screenshot: ${shot.alt}`}
+    <figure className="frame">
+      <div className="frame-bar">
+        <span className="frame-title">{title}</span>
+        {controls}
+        <button type="button" className="frame-zoom" onClick={() => setOpen(true)}>
+          <span>Full screen</span>
+          <Icon name="maximize" />
+        </button>
+      </div>
+      <img
+        key={shot.src}
+        src={shot.src}
+        alt={shot.alt}
+        width={2880}
+        height={1800}
+        style={{ objectPosition: shot.focus }}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
+        decoding="async"
         onClick={() => setOpen(true)}
-      >
-        <img
-          key={shot.src}
-          src={shot.src}
-          alt=""
-          width={2880}
-          height={1800}
-          style={{ objectPosition: shot.focus }}
-          loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : "auto"}
-          decoding="async"
-        />
-      </button>
-      {open && (
-        <Lightbox shot={shot} caption={caption} onClose={() => setOpen(false)} />
-      )}
-    </>
+      />
+      {open && <Lightbox shot={shot} caption={caption} onClose={() => setOpen(false)} />}
+    </figure>
   );
 }

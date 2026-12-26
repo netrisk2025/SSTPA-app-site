@@ -22,9 +22,6 @@ const current = (): Theme => override ?? systemTheme();
 function apply() {
   if (override) document.documentElement.dataset.theme = override;
   else delete document.documentElement.dataset.theme;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", current() === "dark" ? "#000000" : "#ffffff");
   listeners.forEach((listener) => listener());
 }
 
@@ -36,6 +33,9 @@ window.addEventListener("storage", (event) => {
   }
 });
 apply();
+
+// The shell header is Gray 100 in both appearances.
+document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#161616");
 
 /** Switch appearance. Choosing the system's own appearance resumes following it. */
 export function setTheme(theme: Theme) {

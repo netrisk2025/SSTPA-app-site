@@ -1,15 +1,28 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from "react";
 import source from "./content.json";
+import CodePanel from "./components/CodePanel";
+import Icon from "./components/Icon";
+import Leadspace from "./components/Leadspace";
 import Screenshot from "./components/Screenshot";
-import Vocabulary from "./components/Vocabulary";
 import Tutorials from "./components/Tutorials";
+import Vocabulary from "./components/Vocabulary";
 import { setTheme, useTheme, type Theme } from "./theme";
 import {
+  architecture,
   excerpts,
+  facts as modelFacts,
   galleryOrder,
   groups,
   installSteps,
+  loopTitles,
   platform,
+  principleTitles,
   services,
   toolFacts,
   workspaceShots,
@@ -18,9 +31,6 @@ import {
 type Tool = {
   slug: string;
   name: string;
-  subtitle: string;
-  category: string;
-  overview: string;
   capabilities: string[];
   exampleSteps: string[];
   guidePath: string;
@@ -42,6 +52,8 @@ const tools = (source.tools as Tool[])
   .sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
 const toolBySlug = (slug: string) => tools.find((tool) => tool.slug === slug);
 const paper = "/files/SSTPA-Methodology-White-Paper-v17.docx";
+const payloadId = "SYS_1.1.2_0";
+const payload = `${payloadId} · Fire Detection Payload`;
 const repository = "https://github.com/netrisk2025/SSTPA-ToolsV3";
 
 function useJson<T>(path: string, fallback: T) {
@@ -60,28 +72,19 @@ function useJson<T>(path: string, fallback: T) {
   return value;
 }
 
-function Brand() {
-  return (
-    <a className="brand" href="/" aria-label="SSTPA Tools home">
-      <img src="/sstpa-app-icon-1024.png" alt="" width={28} height={28} />
-      <span>SSTPA Tools</span>
-    </a>
-  );
-}
-
 function ThemeToggle() {
   const next: Theme = useTheme() === "dark" ? "light" : "dark";
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className="header-action"
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
       onClick={() => setTheme(next)}
     >
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-        <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M10 2.75a7.25 7.25 0 0 1 0 14.5Z" fill="currentColor" />
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+        <path d="M10 2.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor" />
       </svg>
     </button>
   );
@@ -102,63 +105,90 @@ function Header({ path }: { path: string }) {
   }, [open]);
   const current = (active: boolean) => (active ? "page" : undefined);
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Brand />
-        <nav id="primary-nav" className={open ? "is-open" : ""} aria-label="Primary">
-          <a href="/tools" aria-current={current(path.startsWith("/tools"))}>
-            Tools
-          </a>
-          <a href="/methodology" aria-current={current(path === "/methodology")}>
-            Method
-          </a>
-          <a href="/vocabulary" aria-current={current(path === "/vocabulary")}>
-            Vocabulary
-          </a>
-          <a href="/tutorials" aria-current={current(path === "/tutorials")}>
-            Tutorials
-          </a>
-          <a href="/docs/">Documentation</a>
-          <a href="/installation" aria-current={current(path === "/installation")}>
-            Install
-          </a>
-        </nav>
-        <ThemeToggle />
-        <button
-          ref={menu}
-          type="button"
-          className="menu-button"
-          aria-controls="primary-nav"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-      </div>
+    <header className="site-header on-dark">
+      <a className="brand" href="/" aria-label="SSTPA Tools home">
+        <img src="/sstpa-app-icon-1024.png" alt="" width={22} height={22} />
+        <span>
+          <strong>SSTPA</strong> Tools
+        </span>
+      </a>
+      <nav id="primary-nav" className={open ? "is-open" : ""} aria-label="Primary">
+        <a href="/tools" aria-current={current(path.startsWith("/tools"))}>
+          Tools
+        </a>
+        <a href="/methodology" aria-current={current(path === "/methodology")}>
+          Methodology
+        </a>
+        <a href="/vocabulary" aria-current={current(path === "/vocabulary")}>
+          Vocabulary
+        </a>
+        <a href="/tutorials" aria-current={current(path === "/tutorials")}>
+          Tutorials
+        </a>
+        <a href="/docs/">Documentation</a>
+        <a href="/installation" aria-current={current(path === "/installation")}>
+          Installation
+        </a>
+      </nav>
+      <ThemeToggle />
+      <button
+        ref={menu}
+        type="button"
+        className="header-action menu-button"
+        aria-controls="primary-nav"
+        aria-expanded={open}
+        aria-label={open ? "Close menu" : "Open menu"}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name={open ? "close" : "menu"} size={20} />
+      </button>
     </header>
   );
 }
 
 function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer on-dark">
       <div className="shell">
         <nav className="footer-links" aria-label="Footer">
-          <a href={repository}>GitHub</a>
-          <a href={paper} download>
-            White paper, version 17
-          </a>
           <a href="/docs/">Documentation</a>
           <a href="/installation">Installation</a>
           <a href="/vocabulary">Vocabulary</a>
           <a href="/tutorials">Tutorials</a>
+          <a href={paper} download>
+            White paper, version 17
+          </a>
+          <a href={repository}>GitHub</a>
         </nav>
         <p>© {new Date().getFullYear()} Nicholas Triska. All rights reserved.</p>
         <p>
-          Narration made with <a href="https://whiteknight.sh/">White Knight</a>.
+          Narration produced with <a href="https://whiteknight.sh/">White Knight</a>.
         </p>
       </div>
     </footer>
+  );
+}
+
+/** Text link with the arrow that marks every onward route. */
+function More({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a className="more" href={href}>
+      {children}
+      <Icon name="arrow" />
+    </a>
+  );
+}
+
+function Specs({ rows, matrix = false }: { rows: [string, string][]; matrix?: boolean }) {
+  return (
+    <dl className={`specs${matrix ? " is-matrix" : ""}`}>
+      {rows.map(([term, detail]) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{detail}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -201,7 +231,7 @@ function AudioGuide({ slug }: { slug: string }) {
             {playing ? <path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" /> : <path d="M4 1.8v12.4L14 8z" />}
           </svg>
         </button>
-        <span className="audio-label">Listen to this page</span>
+        <span className="audio-label">Page narration</span>
         <input
           type="range"
           aria-label="Seek narration"
@@ -274,12 +304,12 @@ function Demo({ tool }: { tool: Tool }) {
           )}
         </video>
       ) : (
-        <img src={tool.posterPath} alt={`${tool.name} in an earlier release`} loading="lazy" />
+        <img src={tool.posterPath} alt={`${tool.name}, earlier release`} loading="lazy" />
       )}
       <figcaption>
-        {failed && <p>The video could not load. The written steps cover the same ground.</p>}
+        {failed && <p>The video could not load. The written steps describe the same sequence.</p>}
         <p>
-          Recorded in an earlier release, so the interface differs from V3.
+          Recorded in an earlier release; the V3 interface differs.
           {clip?.duration && ` ${clip.duration}, no sound.`}
         </p>
         {clip?.note && <p>{clip.note}</p>}
@@ -288,22 +318,20 @@ function Demo({ tool }: { tool: Tool }) {
   );
 }
 
-function WorkspaceHero() {
+function WorkspaceFrame() {
   const theme = useTheme();
   const [choice, setChoice] = useState<Theme | null>(null);
   useEffect(() => {
     setChoice(null);
   }, [theme]);
   const shown = choice ?? theme;
-  const captions = {
-    light: "The outline and the SysML 2.0 text show the same system.",
-    dark: "The Data Drawer holds every property of the selected record.",
-  };
   return (
-    <div className="hero-shot">
-      <Screenshot shot={workspaceShots[shown]} caption={captions[shown]} eager />
-      <div className="hero-shot-foot">
-        <p aria-live="polite">{captions[shown]}</p>
+    <Screenshot
+      shot={workspaceShots[shown]}
+      title={payload}
+      caption={toolFacts.workspace.caption}
+      eager
+      controls={
         <div className="segmented" role="group" aria-label="Workspace appearance">
           {(["light", "dark"] as const).map((mode) => (
             <button
@@ -316,12 +344,21 @@ function WorkspaceHero() {
             </button>
           ))}
         </div>
-      </div>
-    </div>
+      }
+    />
   );
 }
 
-function Gallery() {
+function toolSpecs(slug: string): [string, string][] {
+  const { notation, modelText, exports } = toolFacts[slug];
+  return [
+    ["Notation", notation],
+    ["Model text", modelText],
+    ["Exports", exports],
+  ];
+}
+
+function Workbench() {
   const [selected, setSelected] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const slug = galleryOrder[selected];
@@ -330,9 +367,13 @@ function Gallery() {
 
   function onKeyDown(event: ReactKeyboardEvent) {
     const last = galleryOrder.length - 1;
+    const forward = selected === last ? 0 : selected + 1;
+    const back = selected === 0 ? last : selected - 1;
     const next = {
-      ArrowRight: selected === last ? 0 : selected + 1,
-      ArrowLeft: selected === 0 ? last : selected - 1,
+      ArrowDown: forward,
+      ArrowRight: forward,
+      ArrowUp: back,
+      ArrowLeft: back,
       Home: 0,
       End: last,
     }[event.key];
@@ -343,8 +384,8 @@ function Gallery() {
   }
 
   return (
-    <div className="gallery">
-      <div className="gallery-tabs" role="tablist" aria-label="V3 tools" onKeyDown={onKeyDown}>
+    <div className="workbench">
+      <div className="rail" role="tablist" aria-label="V3 tools" onKeyDown={onKeyDown}>
         {galleryOrder.map((item, index) => (
           <button
             key={item}
@@ -355,48 +396,48 @@ function Gallery() {
             role="tab"
             id={`tab-${item}`}
             aria-selected={index === selected}
-            aria-controls="gallery-panel"
+            aria-controls="workbench-panel"
             tabIndex={index === selected ? 0 : -1}
             onClick={(event) => {
               setSelected(index);
               event.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
             }}
           >
+            <span className="index">{String(index + 1).padStart(2, "0")}</span>
             {toolBySlug(item)?.name.replace(/ Tool$/, "")}
           </button>
         ))}
       </div>
-      <div id="gallery-panel" role="tabpanel" aria-labelledby={`tab-${slug}`}>
-        {facts.shot && <Screenshot shot={facts.shot} caption={facts.caption} />}
-        <div className="gallery-text">
-          <h3>{name}</h3>
-          <p>{facts.caption}</p>
-          <p className="gallery-meta">
-            <span>{facts.notation}</span>
-            <a className="more" href={`/tools/${slug}`}>
-              {name} details
-            </a>
-          </p>
+      <div id="workbench-panel" role="tabpanel" aria-labelledby={`tab-${slug}`}>
+        {facts.shot && (
+          <Screenshot shot={facts.shot} title={`${payloadId} · ${name}`} caption={facts.caption} />
+        )}
+        <div className="workbench-detail">
+          <div>
+            <h3>{name}</h3>
+            <p>{facts.caption}</p>
+            <More href={`/tools/${slug}`}>Open tool specification</More>
+          </div>
+          <Specs rows={toolSpecs(slug)} />
         </div>
       </div>
     </div>
   );
 }
 
-function PaperPanel() {
+function PaperBand() {
   return (
-    <section className="band band-alt">
-      <div className="shell paper">
+    <section className="paper-band">
+      <div className="shell">
         <div>
-          <h2>Read the white paper.</h2>
-          <p>Definitions, analytical basis, and all fourteen steps of the SSTPA method.</p>
+          <h2>SSTPA Methodology White Paper</h2>
+          <p>Definitions, analytical basis, and the fourteen steps of the SSTPA method.</p>
+          <p className="spec-label">VERSION 17 · DOCX · 1.2 MB</p>
         </div>
-        <div className="paper-action">
-          <a className="button" href={paper} download>
-            Download the white paper
-          </a>
-          <p className="mono">VERSION 17, Word, 1.2 MB</p>
-        </div>
+        <a className="tile" href={paper} download>
+          <span>Download white paper</span>
+          <Icon name="download" size={20} />
+        </a>
       </div>
     </section>
   );
@@ -405,127 +446,141 @@ function PaperPanel() {
 function Home() {
   return (
     <>
-      <section className="hero shell">
-        <h1>System security, in one model.</h1>
-        <p className="lede">
-          SSTPA Tools V3 is a desktop workbench for system security engineering. Architecture, attack
-          trees, requirements, and assurance arguments share one graph.
-        </p>
-        <div className="actions">
-          <a className="button" href="/tools">
-            Explore SSTPA Tools
-          </a>
-          <a className="more" href="/methodology">
-            Discover the method
-          </a>
-          <a className="more" href="/vocabulary">
-            Speak the vocabulary
-          </a>
-          <a className="more" href="/tutorials">
-            Experience a Tutorial
-          </a>
-        </div>
-        <WorkspaceHero />
-        <AudioGuide slug="home" />
-      </section>
-
-      <section className="band band-alt">
+      <section className="leadspace is-home on-dark">
         <div className="shell">
-          <div className="section-head">
-            <h2>Seventeen tools. One graph.</h2>
-            <p>
-              Every tool works on the same Neo4j database. Here are nine of them, open on FireSat, the
-              wildfire detection satellite that ships as the example project.
-            </p>
+          <p className="spec-label">SSTPA TOOLS V3 / NEO4J · SYSML 2.0 · KERML 1.0 · GSN V3</p>
+          <h1>Model-Based System Security Engineering</h1>
+          <p className="lede">
+            SSTPA Tools V3 is a desktop workbench for system security engineering. Architecture,
+            attack trees, requirements, and assurance arguments are maintained in a single Neo4j
+            graph and exported as SysML&nbsp;2.0 and KerML&nbsp;1.0 text.
+          </p>
+          <div className="action-grid">
+            <a className="tile is-primary" href="/tools">
+              <span>Explore SSTPA Tools</span>
+              <Icon name="arrow" size={20} />
+            </a>
+            <a className="tile" href="/methodology">
+              <span>Discover the method</span>
+              <Icon name="arrow" size={20} />
+            </a>
+            <a className="tile" href="/vocabulary">
+              <span>Speak the vocabulary</span>
+              <Icon name="arrow" size={20} />
+            </a>
+            <a className="tile" href="/tutorials">
+              <span>Experience a Tutorial</span>
+              <Icon name="arrow" size={20} />
+            </a>
           </div>
-          <Gallery />
+          <WorkspaceFrame />
+          <AudioGuide slug="home" />
         </div>
       </section>
 
       <section className="band">
         <div className="shell">
           <div className="section-head">
-            <h2>The diagram is also text.</h2>
-            <p>
-              Tools draw the model in SysML and KerML notation. The same model exports as text, and
-              edited text commits back to the graph. Both excerpts are shortened from FireSat.
-            </p>
+            <h2>System Architecture</h2>
+            <dl className="figures">
+              {modelFacts.map(([value, label]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="excerpts">
-            {excerpts.map((excerpt) => (
-              <figure key={excerpt.language}>
-                <figcaption>
-                  <strong>{excerpt.language}</strong>
-                  <span>{excerpt.caption}</span>
-                </figcaption>
-                <pre tabIndex={0} aria-label={`${excerpt.language} excerpt`}>
-                  <code>{excerpt.code}</code>
-                </pre>
-              </figure>
+          <ol className="matrix">
+            {architecture.map((item, index) => (
+              <li key={item.title}>
+                <span className="index">{String(index + 1).padStart(2, "0")}</span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <section className="band band-rule">
-        <div className="shell split">
-          <div>
-            <h2>Runs on your network.</h2>
+      <section className="band is-layer">
+        <div className="shell">
+          <div className="section-head">
+            <h2>Workbench Tools</h2>
             <p>
-              The full package carries its own container images, so it installs on an air-gapped
-              host.
+              Seventeen add-on tools operate on the System of Interest selected in Navigator. Nine
+              are shown below using FireSat, the wildfire-detection satellite model distributed as
+              the example project.
             </p>
-            <a className="more" href="/installation">
-              Installation steps
-            </a>
           </div>
-          <dl className="specs">
-            {platform.map(([term, detail]) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{detail}</dd>
+          <Workbench />
+        </div>
+      </section>
+
+      <section className="band on-dark">
+        <div className="shell">
+          <div className="section-head">
+            <h2>SysML&nbsp;2.0 and KerML&nbsp;1.0 Interchange</h2>
+            <p>
+              The System of Interest exports as SysML&nbsp;2.0 and KerML&nbsp;1.0 text. Edited text commits to
+              the graph through the same transactional path as the graphical tools. Both listings are
+              abridged from the FireSat Fire Detection Payload.
+            </p>
+          </div>
+          <div className="listings">
+            {excerpts.map((excerpt) => (
+              <div key={excerpt.language}>
+                <CodePanel label={excerpt.language} detail={payloadId} code={excerpt.code} model />
+                <p>{excerpt.caption}</p>
               </div>
             ))}
-          </dl>
+          </div>
         </div>
       </section>
 
-      <section className="band band-rule">
-        <div className="shell pair">
+      <section className="band">
+        <div className="shell split">
           <div>
-            <h2>Step through an attack tree.</h2>
+            <h2>Air-Gapped Deployment</h2>
             <p>
-              Eight narrated lessons follow one FireSat Loss from its scope to the committed tree.
-              Fourteen minutes in total, with captions and transcripts.
+              SSTPA Tools runs on hardware controlled by the operating organization, with no
+              dependency on a hosted service.
             </p>
-            <a className="more" href="/tutorials">
-              Start the first lesson
-            </a>
+            <More href="/installation">View installation procedure</More>
           </div>
-          <div>
-            <h2>Forty-one terms, defined.</h2>
-            <p>
-              The SSTPA vocabulary in dependency order. Each entry has a recording of a minute or
-              less, a transcript, and primary sources.
-            </p>
-            <a className="more" href="/vocabulary">
-              Open the vocabulary
+          <Specs rows={platform} matrix />
+        </div>
+      </section>
+
+      <section className="band is-layer">
+        <div className="shell">
+          <div className="section-head">
+            <h2>Tutorials and Terminology</h2>
+          </div>
+          <div className="features">
+            <a className="feature" href="/tutorials">
+              <span className="spec-label">01 / 8 FIRESAT LESSONS</span>
+              <h3>Loss Tool: Attack Trees</h3>
+              <p>
+                Narrated lessons follow one FireSat Loss from initial scope to the committed attack
+                tree. Total running time is 13:55, with captions and transcripts.
+              </p>
+              <Icon name="arrow" size={20} />
+            </a>
+            <a className="feature" href="/vocabulary">
+              <span className="spec-label">02 / 41 PRIMARY-SOURCE TERMS</span>
+              <h3>SSTPA Vocabulary</h3>
+              <p>
+                Definitions are arranged in dependency order. Each entry includes a recording of one
+                minute or less, a transcript, and its primary sources.
+              </p>
+              <Icon name="arrow" size={20} />
             </a>
           </div>
         </div>
       </section>
-      <PaperPanel />
+      <PaperBand />
     </>
-  );
-}
-
-function PageIntro({ title, lede, slug }: { title: string; lede: string; slug: string }) {
-  return (
-    <section className="page-intro shell">
-      <h1>{title}</h1>
-      <p className="lede">{lede}</p>
-      <AudioGuide slug={slug} />
-    </section>
   );
 }
 
@@ -537,79 +592,94 @@ function ToolsPage() {
     const facts = toolFacts[tool.slug];
     return (
       (group === "All" || facts.group === group) &&
-      `${tool.name} ${facts.summary} ${facts.notation} ${tool.overview}`
+      `${tool.name} ${facts.summary} ${facts.notation} ${facts.description}`
         .toLowerCase()
         .includes(search)
     );
   });
   return (
     <>
-      <PageIntro
+      <Leadspace
+        tag="SSTPA TOOLS V3 / TOOL CATALOG"
         title="Tools"
-        lede="One workspace and seventeen add-on tools, grouped as they are in the V3 sidebar."
-        slug="tools"
-      />
-      <section className="shell directory">
-        <div className="directory-controls">
-          <div className="filters" role="group" aria-label="Filter tools">
-            {["All", ...groups].map((name) => (
+        lede="The V3 workspace and seventeen add-on tools, cataloged by notation, model text access, and function."
+      >
+        <AudioGuide slug="tools" />
+      </Leadspace>
+      <section className="band is-catalog">
+        <div className="shell">
+          <div className="catalog-controls">
+            <div className="filters" role="group" aria-label="Filter tools">
+              {["All", ...groups].map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={name === group}
+                  onClick={() => setGroup(name)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            <label className="search">
+              <span className="sr-only">Search tools</span>
+              <input
+                type="search"
+                placeholder="Search tools"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {shown.length} {shown.length === 1 ? "tool" : "tools"} shown
+          </p>
+          {shown.length > 0 ? (
+            <table className="catalog">
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Notation</th>
+                  <th scope="col">Model text</th>
+                  <th scope="col">Function</th>
+                  <td />
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((tool) => {
+                  const facts = toolFacts[tool.slug];
+                  return (
+                    <tr key={tool.slug}>
+                      <th scope="row">
+                        <a href={`/tools/${tool.slug}`}>{tool.name}</a>
+                      </th>
+                      <td className="catalog-notation">{facts.notation}</td>
+                      <td className="catalog-text">{facts.modelText}</td>
+                      <td className="catalog-summary">{facts.summary}</td>
+                      <td className="catalog-arrow">
+                        <Icon name="arrow" />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <div className="empty">
+              <h2>No matching tools</h2>
               <button
-                key={name}
                 type="button"
-                aria-pressed={name === group}
-                onClick={() => setGroup(name)}
+                className="button"
+                onClick={() => {
+                  setQuery("");
+                  setGroup("All");
+                }}
               >
-                {name}
+                Clear filters
               </button>
-            ))}
-          </div>
-          <label className="search">
-            <span className="sr-only">Search tools</span>
-            <input
-              type="search"
-              placeholder="Search tools"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
+            </div>
+          )}
         </div>
-        <p className="sr-only" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "tool" : "tools"} shown
-        </p>
-        {groups.map((name) => {
-          const members = shown.filter((tool) => toolFacts[tool.slug].group === name);
-          if (!members.length) return null;
-          return (
-            <section className="tool-group" key={name} aria-label={name}>
-              <h2>{name}</h2>
-              <ul>
-                {members.map((tool) => (
-                  <li key={tool.slug}>
-                    <a href={`/tools/${tool.slug}`}>
-                      <strong>{tool.name}</strong>
-                      <span>{toolFacts[tool.slug].summary}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-        {!shown.length && (
-          <div className="empty">
-            <h2>No tools match.</h2>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setQuery("");
-                setGroup("All");
-              }}
-            >
-              Show all tools
-            </button>
-          </div>
-        )}
       </section>
     </>
   );
@@ -620,56 +690,58 @@ function ToolPage({ tool }: { tool: Tool }) {
   const next = tools[(tools.indexOf(tool) + 1) % tools.length];
   return (
     <>
-      <nav className="breadcrumb shell" aria-label="Breadcrumb">
-        <a href="/tools">Tools</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{tool.name}</span>
-      </nav>
-      <PageIntro title={tool.name} lede={facts.summary} slug={tool.slug} />
-      {facts.shot && (
-        <section className="shell tool-shot">
-          {tool.slug === "workspace" ? (
-            <WorkspaceHero />
-          ) : (
-            <>
-              <Screenshot shot={facts.shot} caption={facts.caption} eager />
-              <p className="shot-caption">{facts.caption}</p>
-            </>
-          )}
-        </section>
-      )}
-      <section className="shell split tool-detail">
-        <div>
-          <h2>What it does</h2>
-          <p>{tool.overview}</p>
-          <ul className="capabilities">
-            {tool.capabilities.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <a className="more" href={tool.guidePath}>
-            {tool.guidePath === "/docs/" ? "Documentation" : "User guide"}
-          </a>
+      <Leadspace
+        tag={
+          <nav aria-label="Breadcrumb">
+            <a href="/tools">TOOLS</a> / {facts.group.toUpperCase()}
+          </nav>
+        }
+        title={tool.name}
+        lede={facts.summary}
+      >
+        <AudioGuide slug={tool.slug} />
+        {tool.slug === "workspace" ? (
+          <WorkspaceFrame />
+        ) : (
+          facts.shot && (
+            <Screenshot
+              shot={facts.shot}
+              title={`${payloadId} · ${tool.name}`}
+              caption={facts.caption}
+              eager
+            />
+          )
+        )}
+        {facts.caption && <p className="shot-caption">{facts.caption}</p>}
+      </Leadspace>
+      <section className="band">
+        <div className="shell split">
+          <h2>Capabilities</h2>
+          <div>
+            <p className="body-large">{facts.description}</p>
+            <ul className="capabilities">
+              {tool.capabilities.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <dl className="specs">
-          <div>
-            <dt>Notation</dt>
-            <dd>{facts.notation}</dd>
-          </div>
-          <div>
-            <dt>Model text</dt>
-            <dd>{facts.modelText}</dd>
-          </div>
-          <div>
-            <dt>Exports</dt>
-            <dd>{facts.exports}</dd>
-          </div>
-        </dl>
       </section>
-      <section className="band band-alt">
+      <section className="band has-rule">
+        <div className="shell split">
+          <div>
+            <h2>Specification</h2>
+            <More href={tool.guidePath}>
+              {tool.guidePath === "/docs/" ? "Open documentation" : "Open user guide"}
+            </More>
+          </div>
+          <Specs rows={toolSpecs(tool.slug)} />
+        </div>
+      </section>
+      <section className="band is-layer">
         <div className="shell">
           <div className="section-head">
-            <h2>FireSat walkthrough</h2>
+            <h2>FireSat Walkthrough</h2>
           </div>
           <div className="walkthrough">
             <Demo tool={tool} />
@@ -681,13 +753,13 @@ function ToolPage({ tool }: { tool: Tool }) {
           </div>
         </div>
       </section>
-      <section className="shell next">
-        <a href={`/tools/${next.slug}`}>
-          <span>Next</span>
+      <a className="next" href={`/tools/${next.slug}`}>
+        <span className="shell">
+          <span className="spec-label">NEXT TOOL</span>
           <strong>{next.name}</strong>
-          <span>{toolFacts[next.slug].summary}</span>
-        </a>
-      </section>
+          <Icon name="arrow" size={20} />
+        </span>
+      </a>
     </>
   );
 }
@@ -695,55 +767,50 @@ function ToolPage({ tool }: { tool: Tool }) {
 function Installation() {
   return (
     <>
-      <PageIntro
-        title="Installation"
-        lede="Six steps from the release package to an open project. No internet connection required."
-        slug="installation-admin"
-      />
-      <section className="shell">
-        <ol className="install-steps">
-          {installSteps.map((step) => (
-            <li key={step.title}>
-              <div>
-                <h2>{step.title}</h2>
-                <p>{step.body}</p>
-              </div>
-              {step.commands && (
-                <div className="commands">
-                  {step.commands.map((command) => (
-                    <figure key={command.label}>
-                      <figcaption>{command.label}</figcaption>
-                      <pre tabIndex={0} aria-label={command.label}>
-                        <code>{command.code}</code>
-                      </pre>
-                    </figure>
-                  ))}
+      <Leadspace
+        tag="SSTPA TOOLS V3 / INSTALLATION"
+        title="Installation and Administration"
+        lede="Installation procedure for a single host, from release package verification to an open project. No internet connection is required."
+      >
+        <AudioGuide slug="installation-admin" />
+      </Leadspace>
+      <section className="band">
+        <div className="shell">
+          <div className="section-head">
+            <h2>Installation Procedure</h2>
+          </div>
+          <ol className="install-steps">
+            {installSteps.map((step, index) => (
+              <li key={step.title}>
+                <span className="index">{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
                 </div>
-              )}
-            </li>
-          ))}
-        </ol>
+                {step.commands && (
+                  <div className="commands">
+                    {step.commands.map((command) => (
+                      <CodePanel key={command.label} label={command.label} code={command.code} />
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
-      <section className="band band-alt">
+      <section className="band is-layer">
         <div className="shell split">
           <div>
-            <h2>Seven services</h2>
+            <h2>Service Composition</h2>
             <p>
-              They run as one Docker Compose stack. Only Caddy publishes ports; the others sit on an
-              internal network.
+              Seven services run in a single Docker Compose stack. Caddy publishes the external
+              HTTP and HTTPS ports, while the remaining six services communicate exclusively over
+              an internal network.
             </p>
-            <a className="more" href={repository}>
-              Source on GitHub
-            </a>
+            <More href={repository}>View source on GitHub</More>
           </div>
-          <dl className="specs">
-            {services.map(([name, role]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{role}</dd>
-              </div>
-            ))}
-          </dl>
+          <Specs rows={services} />
         </div>
       </section>
       <section className="band">
@@ -751,18 +818,13 @@ function Installation() {
           <div>
             <h2>Administration</h2>
             <p>{source.installationAdmin.admin.description}</p>
-            <a className="more" href="/tools/admin">
-              Admin Tool
-            </a>
+            <More href="/tools/admin">Open Admin Tool specification</More>
           </div>
-          <dl className="specs">
-            {source.installationAdmin.backend.partitions.map((partition) => (
-              <div key={partition.name}>
-                <dt>{partition.name} data</dt>
-                <dd>{partition.description}</dd>
-              </div>
-            ))}
-          </dl>
+          <Specs
+            rows={source.installationAdmin.backend.partitions.map(
+              (partition): [string, string] => [`${partition.name} data`, partition.description],
+            )}
+          />
         </div>
       </section>
     </>
@@ -773,31 +835,39 @@ function Methodology() {
   const method = source.methodology;
   return (
     <>
-      <PageIntro
-        title="The SSTPA method"
-        lede="System Security-Theoretic Process Analysis starts with an asset and asks how the system could fail to protect it."
-        slug="methodology"
-      />
-      <section className="shell principles">
-        {method.principles.map((principle) => (
-          <div key={principle.title}>
-            <h2>{principle.title}</h2>
-            <p>{principle.body}</p>
+      <Leadspace
+        tag="SSTPA METHODOLOGY / VERSION 17"
+        title="System Security-Theoretic Process Analysis"
+        lede="SSTPA begins with an asset and its required protection, then analyzes how the system could fail to provide it."
+      >
+        <AudioGuide slug="methodology" />
+      </Leadspace>
+      <section className="band">
+        <div className="shell split">
+          <h2>Analytical Basis</h2>
+          <div className="specs is-matrix">
+            {method.principles.map((principle, index) => (
+              <div key={principle.title}>
+                <h3>{principleTitles[index]}</h3>
+                <p>{principle.body}</p>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </section>
-      <section className="band band-alt">
-        <div className="shell">
-          <div className="section-head">
-            <h2>Fourteen steps</h2>
+      <section className="band is-layer">
+        <div className="shell split">
+          <div>
+            <h2>Fourteen-Step Workflow</h2>
             <p>{method.workflowNote}</p>
           </div>
           <div className="workflow">
             {method.workflow.map((step) => (
               <details key={step.number}>
                 <summary>
-                  <span className="workflow-number">{step.number}</span>
+                  <span className="index">{String(step.number).padStart(2, "0")}</span>
                   <h3>{step.title}</h3>
+                  <Icon name="chevron" />
                 </summary>
                 <div>
                   <p>{step.description}</p>
@@ -806,7 +876,7 @@ function Methodology() {
                   </p>
                   <p className="workflow-tools">
                     {step.tools.map((slug) => (
-                      <a className="more" href={`/tools/${slug}`} key={slug}>
+                      <a href={`/tools/${slug}`} key={slug}>
                         {toolBySlug(slug)?.name ?? slug}
                       </a>
                     ))}
@@ -818,51 +888,67 @@ function Methodology() {
         </div>
       </section>
       <section className="band">
-        <div className="shell pair">
-          {method.loops.map((loop) => (
-            <div key={loop.title}>
-              <h2>{loop.title}</h2>
-              <p>{loop.body}</p>
-            </div>
-          ))}
+        <div className="shell split">
+          <h2>Iteration</h2>
+          <div className="specs is-matrix">
+            {method.loops.map((loop, index) => (
+              <div key={loop.title}>
+                <span className="spec-label">
+                  STEP {loop.fromStep} TO STEP {loop.toStep}
+                </span>
+                <h3>{loopTitles[index]}</h3>
+                <p>{loop.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
-      <section className="band band-rule">
+      <section className="band has-rule">
         <div className="shell split">
-          <h2>The assurance argument</h2>
+          <h2>Assurance Argument</h2>
           <div className="prose">
             <p>{method.assurance.body}</p>
             <p>{method.assurance.arv}</p>
           </div>
         </div>
       </section>
-      <PaperPanel />
+      <PaperBand />
+    </>
+  );
+}
+
+/** Vocabulary.tsx is a preserved file. This header replaces its own, which styles.css hides. */
+function VocabularyPage() {
+  return (
+    <>
+      <Leadspace
+        tag="SSTPA METHODOLOGY / VOCABULARY"
+        title="SSTPA Vocabulary"
+        lede="Forty-one SSTPA terms ordered by conceptual dependency so each definition builds on preceding entries. Every entry includes an audio recording, a transcript, and primary-source citations."
+      />
+      <Vocabulary />
     </>
   );
 }
 
 function NotFound() {
   return (
-    <section className="page-intro shell">
-      <h1>Page not found</h1>
-      <p className="lede">No page exists at this address.</p>
+    <Leadspace tag="ERROR 404" title="Page not found" lede="No page exists at this address.">
       <div className="actions">
         <a className="button" href="/">
-          Go to the home page
+          Return to the home page
         </a>
-        <a className="more" href="/tools">
-          See all tools
-        </a>
+        <More href="/tools">View the tool catalog</More>
       </div>
-    </section>
+    </Leadspace>
   );
 }
 
 const pageMeta: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "SSTPA Tools V3: system security, in one model",
+    title: "SSTPA Tools V3 | Model-Based System Security Engineering",
     description:
-      "SSTPA Tools V3 is a desktop workbench for system security engineering. Architecture, attack trees, requirements, and assurance arguments share one graph.",
+      "SSTPA Tools V3 is a desktop workbench for system security engineering. Architecture, attack trees, requirements, and assurance arguments are maintained in a single graph.",
   },
   "/tools": {
     title: "Tools | SSTPA Tools",
@@ -870,16 +956,17 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   },
   "/installation": {
     title: "Installation | SSTPA Tools",
-    description: "Install SSTPA Tools V3 on Linux, macOS, or Windows without an internet connection.",
+    description:
+      "Installation procedure for SSTPA Tools V3 on Linux, macOS, and Windows, including hosts without an internet connection.",
   },
   "/methodology": {
-    title: "The SSTPA method | SSTPA Tools",
+    title: "Methodology | SSTPA Tools",
     description: "The fourteen steps of System Security-Theoretic Process Analysis.",
   },
   "/vocabulary": {
     title: "Vocabulary | SSTPA Tools",
     description:
-      "41 SSTPA terms with definitions, short recordings, transcripts, and sources, including how SSTPA differs from STPA and STPA-Sec.",
+      "Forty-one SSTPA terms with definitions, recordings, transcripts, and sources, including distinctions from STPA and STPA-Sec.",
   },
   "/tutorials": {
     title: "Tutorials | SSTPA Tools",
@@ -906,7 +993,7 @@ export default function App() {
 
   useEffect(() => {
     const meta = tool
-      ? { title: `${tool.name} | SSTPA Tools`, description: tool.overview }
+      ? { title: `${tool.name} | SSTPA Tools`, description: toolFacts[tool.slug].description }
       : (pageMeta[path] ?? {
           title: "Page not found | SSTPA Tools",
           description: pageMeta["/"].description,
@@ -933,7 +1020,7 @@ export default function App() {
         ) : path === "/methodology" ? (
           <Methodology />
         ) : path === "/vocabulary" ? (
-          <Vocabulary />
+          <VocabularyPage />
         ) : path === "/tutorials" ? (
           <Tutorials />
         ) : tool ? (

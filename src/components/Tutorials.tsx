@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import Icon from "./Icon";
+import Leadspace from "./Leadspace";
 import "./Tutorials.css";
 
 type Lesson = {
@@ -58,14 +60,19 @@ function TutorialCourse({ course }: { course: Course }) {
   }
 
   return (
-    <section className="tutorial-course shell" id="loss-tool-course" aria-labelledby="course-title">
-      <div className="tutorial-course-intro">
+    <section className="band" id="loss-tool-course" aria-labelledby="course-title">
+      <div className="shell">
+      <div className="section-head">
         <h2 id="course-title">{course.title}</h2>
-        <p>{course.description}</p>
-        <p className="tutorial-course-note">
-          {course.lessons.length} lessons, {duration(total)} in total. {course.note} They were
-          recorded in an earlier release, so the interface differs from V3.
-        </p>
+        <div>
+          <p>{course.description}</p>
+          <p className="tutorial-course-note">
+            {course.note} These lessons were recorded in an earlier release; the V3 interface differs.
+          </p>
+          <p className="spec-label">
+            {course.lessons.length} LESSONS · {duration(total)} · {course.project.toUpperCase()}
+          </p>
+        </div>
       </div>
       <div className="tutorial-learning-layout">
         <nav className="tutorial-syllabus" aria-label="Course lessons">
@@ -78,7 +85,7 @@ function TutorialCourse({ course }: { course: Course }) {
                   aria-current={index === selected ? "step" : undefined}
                   aria-controls="tutorial-player"
                 >
-                  <span className="tutorial-lesson-number" aria-hidden="true">{index + 1}</span>
+                  <span className="index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                   <span className="tutorial-lesson-label">
                     <strong>{item.title}</strong>
                     <span>{duration(item.durationSeconds)}{completed.has(item.slug) ? ", viewed" : ""}</span>
@@ -89,7 +96,13 @@ function TutorialCourse({ course }: { course: Course }) {
           </ol>
         </nav>
         <div className="tutorial-lesson" id="tutorial-player">
-          <div className="tutorial-video-frame">
+          <div className="frame">
+            <div className="frame-bar">
+              <span className="frame-title">
+                Lesson {selected + 1} of {course.lessons.length} · {lesson.title}
+              </span>
+              <span className="frame-time">{duration(lesson.durationSeconds)}</span>
+            </div>
             <video
               key={`${lesson.slug}-${retry}`}
               ref={video}
@@ -128,15 +141,17 @@ function TutorialCourse({ course }: { course: Course }) {
           </details>
           <div className="tutorial-lesson-navigation">
             <button type="button" disabled={selected === 0} onClick={() => selectLesson(selected - 1)}>
+              <Icon name="arrow" />
               Previous lesson
             </button>
             {selected < course.lessons.length - 1 ? (
-              <button type="button" onClick={() => selectLesson(selected + 1)}>Next lesson</button>
+              <button type="button" onClick={() => selectLesson(selected + 1)}>Next lesson<Icon name="arrow" /></button>
             ) : (
-              <a href="/tools/loss">Loss Tool details</a>
+              <a href="/tools/loss">Loss Tool specification<Icon name="arrow" /></a>
             )}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );
@@ -164,30 +179,38 @@ export default function Tutorials() {
 
   return (
     <>
-      <section className="page-intro shell">
-        <h1>Tutorials</h1>
-        <p className="lede">Build and review an attack tree in the Loss Tool, one short lesson at a time.</p>
-      </section>
+      <Leadspace
+        tag="SSTPA TOOLS V3 / TUTORIALS"
+        title="Tutorials"
+        lede="A narrated course on constructing, evaluating, and committing a Loss Tool attack tree, using the FireSat example model."
+      />
       {manifest ? <TutorialCourse course={manifest.course} /> : (
-        <section className="tutorial-load-state shell" id="loss-tool-course" aria-live="polite">
+        <section className="tutorial-load-state band" id="loss-tool-course" aria-live="polite">
+          <div className="shell">
           {failed ? <>
             <p>The lessons could not load.</p>
             <button className="button" type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button>
-            <a className="more" href="/docs/tool-loss.html">Loss Tool guide</a>
+            <a className="more" href="/docs/tool-loss.html">Loss Tool guide<Icon name="arrow" /></a>
           </> : <p role="status">Loading the lessons…</p>}
+          </div>
         </section>
       )}
-      <section className="band band-alt">
-        <div className="shell pair">
-          <div>
-            <h2>Loss Tool guide</h2>
-            <p>The written reference for the tool used in these lessons.</p>
-            <a className="more" href="/docs/tool-loss.html">Open the guide</a>
+      <section className="band is-layer">
+        <div className="shell">
+          <div className="section-head">
+            <h2>Reference Material</h2>
           </div>
-          <div>
-            <h2>Terms used here</h2>
-            <p>Definitions of Loss, attack tree, residual vulnerability, and related SSTPA terms.</p>
-            <a className="more" href="/vocabulary">Open the vocabulary</a>
+          <div className="features">
+            <a className="feature" href="/docs/tool-loss.html">
+              <h3>Loss Tool User Guide</h3>
+              <p>Written reference for the tool used in these lessons.</p>
+              <Icon name="arrow" size={20} />
+            </a>
+            <a className="feature" href="/vocabulary">
+              <h3>SSTPA Vocabulary</h3>
+              <p>Definitions of Loss, attack tree, residual vulnerability, and related terms.</p>
+              <Icon name="arrow" size={20} />
+            </a>
           </div>
         </div>
       </section>
