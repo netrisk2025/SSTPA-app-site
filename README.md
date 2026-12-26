@@ -1,6 +1,6 @@
 # SSTPA Tools website
 
-A React, TypeScript, and Vite site for SSTPA Tools, with an original digital Art Nouveau design, deterministic white-dot systems, FireSat walkthroughs, and opt-in White Knight narration.
+A React, TypeScript, and Vite site for SSTPA Tools V3: product screenshots, tool pages, the SSTPA method, vocabulary, tutorials, and opt-in White Knight narration.
 
 ## Development and release checks
 
@@ -13,12 +13,12 @@ npm run verify
 npm run verify:tutorials -- --decode
 ```
 
-`verify` is a release-completeness gate. It requires all 22 distinct 1–2 minute narrations, 41 distinct 30–60 second vocabulary clips, all 18 silent FireSat walkthroughs, valid captions, working local guide/download targets, and the built production assets. It intentionally fails while a media draft is incomplete. Decode media with ffmpeg/ffprobe when changing recordings, and exercise playback, navigation, search, motion controls, and responsive layouts in a browser.
+`verify` is a release-completeness gate. It requires all 22 distinct 1–2 minute narrations, 41 distinct 30–60 second vocabulary clips, all 18 silent FireSat walkthroughs, valid captions, working local guide/download targets, and the built production assets. It intentionally fails while a media draft is incomplete. Decode media with ffmpeg/ffprobe when changing recordings, and exercise playback, navigation, search, the screenshot viewer, light and dark appearance, and responsive layouts in a browser.
 
 ## Pages and sources
 
-- `/` — general introduction and authored satellite, jetliner, train, nuclear power plant, ship, and enterprise system studies.
-- `/installation` — installation, startup, backend services/data partitions, and administration.
+- `/` — V3 introduction: light/dark workspace screenshot, nine-tool gallery, model text excerpts, and platform facts.
+- `/installation` — V3 installation steps and commands, services, data partitions, and administration.
 - `/tools/workspace` — navigating an established project and System of Interest.
 - `/tools` and `/tools/{slug}` — searchable directory and dedicated pages for the 17 add-ons.
 - `/methodology` — source-grounded introduction and fourteen-step workflow.
@@ -29,13 +29,17 @@ npm run verify:tutorials -- --decode
 
 `src/content.json` and `CONTENT_SOURCE.md` document the current application, developer wiki, FireSat example, and methodology white paper. The FireSat architecture ships separately from tutorial analysis. The recorded example contains existing tutorial data; incomplete views and runtime limitations are identified in each walkthrough's notes. No SSTPA Tools application source or model records were changed for this website.
 
-## Original animation
+## V3 design
 
-`src/components/ParticleScene.tsx` precomputes authored 3D point geometry and replays deterministic assembly, rotation, and dissolution. It has no runtime AI or third-party generation requests. Pause/resume preserves position; reduced motion presents a static study; offscreen/background animation stops. CSS adapts to the parent scene size. Fonts are bundled locally.
+- `src/v3Showcase.ts` holds the V3 copy: tool summaries, notation, export formats, screenshot captions, install steps, services, and model excerpts. Each entry was checked against the SSTPA Tools V3 repository. Update it when the application changes.
+- `public/media/v3/` holds eleven 2880×1800 screenshots of the V3 application. `src/components/Screenshot.tsx` displays them and opens the full-size viewer.
+- `src/theme.ts` handles appearance. The site follows the system setting. The header button overrides it, and choosing the system's own appearance clears the override.
+- `src/styles.css` holds the design tokens. Its vocabulary section restyles `/vocabulary`, because `Vocabulary.tsx` and `Vocabulary.css` are preserved files.
+- The walkthroughs and tutorials were recorded in an earlier release. Their pages say so.
 
 ## Narrated tutorials and Version 17
 
-`/tutorials` presents the **Loss Tool: Attack Trees** course. `public/media/tutorials.json` supplies the ordered lesson titles, descriptions, actual runtimes, media paths, and transcripts. Each native video player includes English captions and full-screen controls. Lesson selection and navigation never start playback automatically; a shared playback listener pauses other audio and video when a recording starts. The classroom dot scene uses the same pause and reduced-motion behavior as the existing illustrations.
+`/tutorials` presents the **Loss Tool: Attack Trees** course. `public/media/tutorials.json` supplies the ordered lesson titles, descriptions, actual runtimes, media paths, and transcripts. Each native video player includes English captions and full-screen controls. Lesson selection and navigation never start playback automatically; a shared playback listener pauses other audio and video when a recording starts.
 
 The approved Version 17 methodology white paper is linked throughout the site. Existing page narration, vocabulary, documentation, and silent walkthrough assets remain preserved. `scripts/preservation-baseline.json` stores the pre-tutorial file hashes; release validation permits the explicitly requested page, routing, illustration, and document changes while checking the retained files byte for byte. `scripts/verify-tutorials.mjs` checks the eight lessons against the reviewed text in `scripts/tutorial-content-baseline.json`, measures each video’s duration and streams, compares captions with its transcript, and verifies posters and production copies. `--decode` also decodes every video and audio stream; `--public-only` checks source assets before a production build.
 
@@ -55,7 +59,7 @@ The existing Vercel project builds with `npm run build` and serves `dist`. `verc
 
 ## October 2026 vocabulary update
 
-`public/audio/vocabulary.json` records the Version 16 vocabulary definitions, full spoken scripts, source references, and verified audio metadata. Vocabulary narration uses the same Systems narrator and never autoplays. The vocabulary page supports search, category filters, native playback controls, and readable transcripts. The landing sequence retains its original three studies and adds nuclear power, maritime, and enterprise systems. The former v14 download is replaced by the approved v16 document.
+`public/audio/vocabulary.json` records the Version 16 vocabulary definitions, full spoken scripts, source references, and verified audio metadata. Vocabulary narration uses the same Systems narrator and never autoplays. The vocabulary page supports search, category filters, native playback controls, and readable transcripts. The former v14 download is replaced by the approved v16 document.
 
 ## Vocabulary dependency and criticality revision
 
@@ -63,4 +67,4 @@ The vocabulary now includes five system-criticality entries and six asset-Assura
 
 ## Privacy and OPSEC additions
 
-The landing hero includes “Speak the vocabulary” alongside its existing Tools and Methodology links. Privacy and OPSEC follow Trustworthy in the learning sequence, with primary NIST and U.S. DoD references. Privacy explicitly identifies SSTPA’s extension from individual privacy to protection of sensitive system characteristics and activities through OPSEC. The OPSEC entry explains the DoD meaning and U.S. national-security importance. Filters include each entry’s prerequisites. All 39 earlier clips and the remaining published assets are preserved.
+The landing hero links to the vocabulary, the method, the tools, and the tutorials. Privacy and OPSEC follow Trustworthy in the learning sequence, with primary NIST and U.S. DoD references. Privacy explicitly identifies SSTPA’s extension from individual privacy to protection of sensitive system characteristics and activities through OPSEC. The OPSEC entry explains the DoD meaning and U.S. national-security importance. Filters include each entry’s prerequisites. All 39 earlier clips and the remaining published assets are preserved.
