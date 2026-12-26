@@ -1,28 +1,30 @@
-const paths = {
-  arrow: "M2 8h11M8.5 3.5 13 8l-4.5 4.5",
-  download: "M8 2v9M4 7.5 8 11.5l4-4M2.5 14h11",
-  copy: "M5.5 5.5h8v8h-8zM3.5 10.5h-1v-8h8v1",
-  check: "m2.5 8.5 3.5 3.5 7.5-8",
-  maximize: "M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5",
-  menu: "M2 4h12M2 8h12M2 12h12",
-  close: "m3.5 3.5 9 9M12.5 3.5l-9 9",
-  chevron: "m3.5 6 4.5 4.5L12.5 6",
+/** Carbon-style 32-unit glyphs. The bundled Plex subsets contain no arrow characters. */
+const PATHS = {
+  arrowRight: "M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10z",
+  arrowLeft: "M14 26l1.41-1.41L7.83 17H28v-2H7.83l7.58-7.59L14 6 4 16z",
+  arrowDown: "M24.59 16.59L17 24.17V4h-2v20.17l-7.59-7.58L6 18l10 10 10-10z",
+  external: "M10 6v2h12.59L6 24.59 7.41 26 24 9.41V22h2V6z",
+  download: "M26 24v4H6v-4H4v4a2 2 0 002 2h20a2 2 0 002-2v-4zM26 14l-1.41-1.41L17 20.17V2h-2v18.17l-7.59-7.58L6 14l10 10z",
+  chevronDown: "M16 22L6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z",
+  search: "M29 27.59l-7.55-7.55a11 11 0 10-1.41 1.41L27.59 29zM4 13a9 9 0 119 9 9 9 0 01-9-9z",
+  close: "M17.41 16L24 9.41 22.59 8 16 14.59 9.41 8 8 9.41 14.59 16 8 22.59 9.41 24 16 17.41 22.59 24 24 22.59z",
+  menu: "M4 6h24v2H4zM4 24h24v2H4zM4 12h24v2H4zM4 18h24v2H4z",
+  copy: "M28 10v18H10V10h18m0-2H10a2 2 0 00-2 2v18a2 2 0 002 2h18a2 2 0 002-2V10a2 2 0 00-2-2zM4 18H2V4a2 2 0 012-2h14v2H4z",
+  check: "M13 24l-9-9 1.41-1.41L13 21.17 26.59 7.58 28 9z",
+  play: "M7 28a1 1 0 01-1-1V5a1 1 0 011.48-.88l20 11a1 1 0 010 1.76l-20 11A1 1 0 017 28zM8 6.69v18.62L24.93 16z",
+  pause: "M12 6h-2a2 2 0 00-2 2v16a2 2 0 002 2h2a2 2 0 002-2V8a2 2 0 00-2-2zm0 18h-2V8h2zM22 6h-2a2 2 0 00-2 2v16a2 2 0 002 2h2a2 2 0 002-2V8a2 2 0 00-2-2zm0 18h-2V8h2z",
+  zoom: "M18 12h-4V8h-2v4H8v2h4v4h2v-4h4zM21.45 20.03A10.94 10.94 0 0024 13a11 11 0 10-11 11 10.94 10.94 0 007.03-2.55L27.59 29 29 27.59zM13 22a9 9 0 119-9 9 9 0 01-9 9z",
+  light: "M16 12a4 4 0 11-4 4 4 4 0 014-4m0-2a6 6 0 106 6 6 6 0 00-6-6zM5.4 6.8l1.4-1.4 3.55 3.53-1.42 1.42zM5.4 25.2l3.54-3.55 1.42 1.42-3.55 3.53zM21.65 8.93l3.53-3.53 1.42 1.4-3.54 3.55zM21.65 23.07l1.41-1.42 3.54 3.55-1.42 1.4zM2 15h5v2H2zM25 15h5v2h-5zM15 2h2v5h-2zM15 25h2v5h-2z",
+  dark: "M13.5 5.41a15 15 0 0014.32 19 11 11 0 01-7.65 3h-.4a11.1 11.1 0 01-6.27-22M15 3a1.06 1.06 0 00-.19 0 13.1 13.1 0 00-.71 26.3h.49a13 13 0 0011-5.67 1 1 0 00-.8-1.55A13 13 0 0115.87 4.5 1 1 0 0015 3z",
+  github: "M16 2a14 14 0 00-4.43 27.28c.7.13 1-.3 1-.67v-2.38c-3.89.84-4.71-1.88-4.71-1.88a3.71 3.71 0 00-1.62-2.05c-1.27-.86.1-.85.1-.85a2.94 2.94 0 012.14 1.45 3 3 0 004.08 1.16 2.93 2.93 0 01.88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4 5.4 0 011.44-3.76 5 5 0 01.14-3.7s1.17-.38 3.85 1.43a13.3 13.3 0 017 0c2.67-1.81 3.84-1.43 3.84-1.43a5 5 0 01.14 3.7 5.4 5.4 0 011.44 3.76c0 5.38-3.27 6.56-6.39 6.91a3.33 3.33 0 01.95 2.59v3.84c0 .46.25.81 1 .67A14 14 0 0016 2z",
 } as const;
 
-/** Square-cut 16-unit icons. Plex Latin has no arrow glyphs, so arrows are drawn here. */
-export default function Icon({ name, size = 16 }: { name: keyof typeof paths; size?: number }) {
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
-    <svg
-      className="icon"
-      viewBox="0 0 16 16"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={size > 16 ? 1 : 1.25}
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
+    <svg className="icon" viewBox="0 0 32 32" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false">
+      <path d={PATHS[name]} />
     </svg>
   );
 }

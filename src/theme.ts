@@ -1,57 +1,44 @@
 import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
-
-const key = "sstpa-theme";
-const system = window.matchMedia("(prefers-color-scheme: dark)");
+const KEY = "sstpa-theme";
 const listeners = new Set<() => void>();
 
-function stored(): Theme | null {
+function stored(): Theme {
   try {
-    const value = localStorage.getItem(key);
-    return value === "light" || value === "dark" ? value : null;
+    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
   } catch {
-    return null;
+    return "light";
   }
 }
 
-let override = stored();
-const systemTheme = (): Theme => (system.matches ? "dark" : "light");
-const current = (): Theme => override ?? systemTheme();
+let current: Theme = stored();
 
 function apply() {
-  if (override) document.documentElement.dataset.theme = override;
-  else delete document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = current;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", current === "dark" ? "#161616" : "#ffffff");
+}
+apply();
+
+export function setTheme(next: Theme) {
+  current = next;
+  apply();
+  try {
+    localStorage.setItem(KEY, next);
+  } catch {
+    // Storage can be blocked. The choice then lasts for the current visit.
+  }
   listeners.forEach((listener) => listener());
 }
 
-system.addEventListener("change", apply);
-window.addEventListener("storage", (event) => {
-  if (event.key === key) {
-    override = stored();
-    apply();
-  }
-});
-apply();
-
-// The shell header is Gray 100 in both appearances.
-document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#161616");
-
-/** Switch appearance. Choosing the system's own appearance resumes following it. */
-export function setTheme(theme: Theme) {
-  override = theme === systemTheme() ? null : theme;
-  try {
-    if (override) localStorage.setItem(key, override);
-    else localStorage.removeItem(key);
-  } catch {
-    // Private browsing can block storage. The choice still applies to this page.
-  }
-  apply();
-}
-
-export function useTheme() {
-  return useSyncExternalStore((listener) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }, current);
+export function useTheme(): Theme {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => current,
+  );
 }

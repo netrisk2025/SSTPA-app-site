@@ -1,95 +1,51 @@
-import { useEffect, useState, type ReactNode } from "react";
-import Icon from "./Icon";
+import { Fragment } from "react";
+import { CopyButton } from "./Ui";
 
-const token =
-  /(\/\*[\s\S]*?\*\/)|("[^"]*")|('[A-Z]+_[\d.]+(?:_\d+)?')|\b(requirement|doc|attribute|subject|connector|from|to|feature|true|false)\b/g;
-const kinds = ["comment", "string", "hid", "keyword"];
+type Language = "sysml" | "kerml" | "shell" | "json";
 
-/** Split highlighted source into lines, so a comment that spans lines keeps its color. */
-function highlight(code: string): ReactNode[][] {
-  const lines: ReactNode[][] = [[]];
-  const push = (text: string, kind?: string) =>
-    text.split("\n").forEach((part, index) => {
-      if (index) lines.push([]);
-      const line = lines[lines.length - 1];
-      if (part)
-        line.push(
-          kind ? (
-            <span key={line.length} className={`tok-${kind}`}>
-              {part}
-            </span>
-          ) : (
-            part
-          ),
-        );
-    });
-  let end = 0;
-  for (const match of code.matchAll(token)) {
-    push(code.slice(end, match.index));
-    push(match[0], kinds[match.slice(1).findIndex(Boolean)]);
-    end = match.index + match[0].length;
+const KEYWORDS =
+  /^(?:package|private|import|part|doc|attribute|state|transition|first|then|composite|feature|connector|from|to|connection|connect|port|action|requirement|subject)$/;
+
+/** Splits a line into comments, strings, quoted names, metadata tags and words. */
+const TOKENS = /(\/\*.*?\*\/|\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'])*')|(#\w+)|(\b[A-Za-z_]\w*\b)|([\s\S])/g;
+
+function highlight(line: string, language: Language) {
+  if (language === "shell") {
+    return line.startsWith("#") ? <span className="tok-comment">{line}</span> : line;
   }
-  push(code.slice(end));
-  return lines;
+  const parts = [...line.matchAll(TOKENS)];
+  return parts.map((match, index) => {
+    const [text, comment, string, name, tag, word] = match;
+    let type = "";
+    if (comment) type = "comment";
+    else if (string) type = "string";
+    else if (name) type = "name";
+    else if (tag) type = "keyword";
+    else if (word && language !== "json" && KEYWORDS.test(word)) type = "keyword";
+    return type ? <span key={index} className={`tok-${type}`}>{text}</span> : <Fragment key={index}>{text}</Fragment>;
+  });
 }
 
-function CopyButton({ code, label }: { code: string; label: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  useEffect(() => {
-    if (state === "idle") return;
-    const timer = setTimeout(() => setState("idle"), 2000);
-    return () => clearTimeout(timer);
-  }, [state]);
-  const text = { idle: "Copy", copied: "Copied", failed: "Copy failed" }[state];
-  return (
-    <button
-      type="button"
-      className="code-copy"
-      aria-label={`${text}: ${label}`}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(code);
-          setState("copied");
-        } catch {
-          setState("failed");
-        }
-      }}
-    >
-      <span aria-live="polite">{text}</span>
-      <Icon name={state === "copied" ? "check" : "copy"} />
-    </button>
-  );
-}
-
-export default function CodePanel({
-  label,
-  detail,
-  code,
-  model = false,
-}: {
-  label: string;
-  detail?: string;
+export function CodePanel({ title, code, language, numbered = true }: {
+  title: string;
   code: string;
-  /** Model text has line numbers and highlighting. Shell commands wrap instead. */
-  model?: boolean;
+  language: Language;
+  numbered?: boolean;
 }) {
   return (
-    <figure className={`code-panel${model ? " is-model" : ""}`}>
+    <figure className="code-panel">
       <figcaption>
-        <strong>{label}</strong>
-        {detail && <span>{detail}</span>}
-        <CopyButton code={code} label={label} />
+        <span>{title}</span>
+        <CopyButton text={code} label={`Copy ${title}`} />
       </figcaption>
-      <pre tabIndex={0} aria-label={label}>
-        <code>
-          {model
-            ? highlight(code).map((line, index) => (
-                <span className="code-line" key={index}>
-                  {line}
-                  {"\n"}
-                </span>
-              ))
-            : code}
+      <pre tabIndex={0} aria-label={title}>
+        <code className={numbered ? "numbered" : undefined}>
+          {code.split("\n").map((line, index) => (
+            <span className="code-line" key={index}>
+              {numbered && <span className="line-number" aria-hidden="true">{index + 1}</span>}
+              <span className="line-text">{highlight(line, language)}{"\n"}</span>
+            </span>
+          ))}
         </code>
       </pre>
     </figure>
