@@ -1,3 +1,17 @@
+# Block Anthropic (Claude) and OpenAI crawlers per MIT-NoClaude-OpenAI-1.0
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: OAI-AdsBot
+Disallow: /
+
 User-agent: *
 Allow: /
 Sitemap: https://www.sstpa.app/sitemap.xml

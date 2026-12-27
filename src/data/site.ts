@@ -1,6 +1,7 @@
 /** Facts and copy shared by several pages. Sources are named beside each block. */
 
 export const REPO_URL = "https://github.com/netrisk2025/SSTPA-ToolsV3";
+export const LICENSE_URL = "https://github.com/netrisk2025/SSTPA-ToolsV3/blob/main/LICENSE";
 export const WHITE_PAPER = "/files/SSTPA-Methodology-White-Paper-v17.docx";
 
 export interface NavItem {

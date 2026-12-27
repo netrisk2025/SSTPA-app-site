@@ -60,3 +60,7 @@ Write calm, declarative sentences that state a technical fact. Do not use slogan
 ## Deployment
 
 Vercel runs `npm run build` and serves `dist/`. `vercel.json` routes the page addresses to `index.html`. A new page needs an entry in `src/App.tsx`, `vercel.json`, and `public/sitemap.xml`.
+
+## License
+
+Copyright (c) 2025–2026 Nicholas Triska. Licensed under the **MIT + No Claude or OpenAI License (`MIT-NoClaude-OpenAI-1.0`)** (`SPDX-License-Identifier: LicenseRef-MIT-NoClaude-OpenAI-1.0`). See [LICENSE](LICENSE).
